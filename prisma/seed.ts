@@ -5,13 +5,20 @@ async function main() {
   console.log("Seeding database...");
 
   // Seed Admin User
-  const adminEmail = "avniarslan77@gmail.com";
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminEmail || !adminPassword) {
+    throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD before seeding.");
+  }
+  if (adminPassword.length < 12) {
+    throw new Error("ADMIN_PASSWORD must be at least 12 characters.");
+  }
   const existingAdmin = await db.adminUser.findUnique({
     where: { email: adminEmail },
   });
 
   if (!existingAdmin) {
-    const hashedPassword = await bcrypt.hash("admin123", 10);
+    const hashedPassword = await bcrypt.hash(adminPassword, 10);
     await db.adminUser.create({
       data: {
         email: adminEmail,
