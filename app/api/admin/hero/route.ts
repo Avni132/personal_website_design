@@ -1,19 +1,19 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { handleRouteError, isAdmin, jsonError, readJson } from "@/lib/api";
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdmin())) {
+    return jsonError("Unauthorized", 401);
   }
 
   try {
-    const { title, description } = await req.json();
+    const body = await readJson(req);
+    const title = typeof body?.title === "string" ? body.title.trim() : "";
+    const description = typeof body?.description === "string" ? body.description.trim() : "";
 
     if (!title || !description) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+      return jsonError("Missing required fields", 400);
     }
 
     const updatedHero = await db.heroContent.upsert({
@@ -24,7 +24,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json(updatedHero);
   } catch (error) {
-    console.error("Error updating hero content:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return handleRouteError(error, "updating hero content");
   }
 }
