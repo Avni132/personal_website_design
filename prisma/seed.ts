@@ -1,17 +1,25 @@
 import { db } from "../lib/db";
 import bcrypt from "bcryptjs";
+import { DEFAULT_HERO } from "../lib/defaults";
 
 async function main() {
   console.log("Seeding database...");
 
   // Seed Admin User
-  const adminEmail = "avniarslan77@gmail.com";
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminEmail || !adminPassword) {
+    throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD before seeding.");
+  }
+  if (adminPassword.length < 12) {
+    throw new Error("ADMIN_PASSWORD must be at least 12 characters.");
+  }
   const existingAdmin = await db.adminUser.findUnique({
     where: { email: adminEmail },
   });
 
   if (!existingAdmin) {
-    const hashedPassword = await bcrypt.hash("admin123", 10);
+    const hashedPassword = await bcrypt.hash(adminPassword, 10);
     await db.adminUser.create({
       data: {
         email: adminEmail,
@@ -29,8 +37,7 @@ async function main() {
     await db.heroContent.create({
       data: {
         id: 1,
-        title: "Helping You Shine Online",
-        description: "I am Avni, a developer passionate about building clean interfaces and solving complex database and economics problems.",
+        ...DEFAULT_HERO,
       },
     });
     console.log("Hero content seeded.");

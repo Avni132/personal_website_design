@@ -6,13 +6,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "admin:set-password": "tsx prisma/set-admin-password.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^12.11.1",
+    "dotenv": "^17.4.2",
     "next": "16.2.10",
     "next-auth": "^4.24.14",
     "react": "19.2.4",
@@ -30,5 +35,13 @@
     "tailwindcss": "^4",
     "tsx": "^4.23.0",
     "typescript": "^5"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "@prisma/engines": false,
+    "esbuild": false,
+    "prisma": false,
+    "sharp": false,
+    "unrs-resolver": false
   }
 }
