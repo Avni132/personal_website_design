@@ -32,12 +32,12 @@ export async function POST(req: Request) {
     const token = typeof body?.token === "string" ? body.token : "";
 
     if (!token) {
-      return NextResponse.json({ error: "Güvenlik doğrulaması eksik" }, { status: 400 });
+      return NextResponse.json({ error: "Security check missing" }, { status: 400 });
     }
 
     if (!(await verifyTurnstile(token))) {
       return NextResponse.json(
-        { error: "Güvenlik doğrulaması başarısız. Lütfen tekrar deneyin." },
+        { error: "Security check failed. Please try again." },
         { status: 400 }
       );
     }
