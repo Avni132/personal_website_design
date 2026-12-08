@@ -50,6 +50,15 @@ Open http://localhost:3000. The admin panel is at http://localhost:3000/admin/lo
 | `npm run typecheck` | TypeScript check |
 | `npm run db:migrate` | Apply Prisma migrations |
 | `npm run db:seed` | Seed the admin user and default content (skips existing rows) |
+| `npm run admin:set-password` | Set the password of `ADMIN_EMAIL` to `ADMIN_PASSWORD` |
+
+## Deploying
+
+1. Set every production variable from the table above. Generate `NEXTAUTH_SECRET` fresh; never reuse a value that was ever committed.
+2. Run `npm run db:migrate` before `npm run build`: the build prerenders the home page from the database.
+3. Admin edits refresh the home page through `revalidatePath`, so no redeploy is needed for content changes.
+
+Installing with npm 12 or newer: dependency install scripts are blocked unless allowlisted. `package.json` → `allowScripts` permits only `better-sqlite3`, which must compile its native binding.
 
 ## Project layout
 
