@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { handleRouteError, isAdmin, jsonError, readJson } from "@/lib/api";
 
@@ -22,6 +23,7 @@ export async function POST(req: Request) {
       create: { id: 1, title, description },
     });
 
+    revalidatePath("/");
     return NextResponse.json(updatedHero);
   } catch (error) {
     return handleRouteError(error, "updating hero content");

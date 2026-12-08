@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { handleRouteError, isAdmin, jsonError, parseId, readJson } from "@/lib/api";
 
@@ -22,6 +23,7 @@ export async function POST(req: Request) {
 
     const newInterest = await db.interest.create({ data });
 
+    revalidatePath("/");
     return NextResponse.json(newInterest, { status: 201 });
   } catch (error) {
     return handleRouteError(error, "creating interest");
@@ -46,6 +48,7 @@ export async function PUT(req: Request) {
       data,
     });
 
+    revalidatePath("/");
     return NextResponse.json(updatedInterest);
   } catch (error) {
     return handleRouteError(error, "updating interest");
@@ -68,6 +71,7 @@ export async function DELETE(req: Request) {
       where: { id },
     });
 
+    revalidatePath("/");
     return NextResponse.json({ success: true });
   } catch (error) {
     return handleRouteError(error, "deleting interest");
