@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      # Throwaway values so the build can run; nothing here is a real secret.
+      DATABASE_URL: file:./ci.db
+      NEXTAUTH_SECRET: ci-only-not-a-secret
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - name: Migrate throwaway database (the build prerenders pages that read it)
+        run: npx prisma migrate deploy
+      - run: npm run build
