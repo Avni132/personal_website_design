@@ -136,6 +136,7 @@ export default function ContactForm() {
                 type="text"
                 id="name"
                 name="name"
+                maxLength={100}
                 value={formData.name}
                 onChange={handleChange}
                 className="w-full bg-neutral-50 border border-neutral-200 px-4 py-3 rounded-xl focus:outline-none focus:ring-1 focus:ring-neutral-800 text-sm transition-all"
@@ -148,6 +149,7 @@ export default function ContactForm() {
                 type="text"
                 id="surname"
                 name="surname"
+                maxLength={100}
                 value={formData.surname}
                 onChange={handleChange}
                 className="w-full bg-neutral-50 border border-neutral-200 px-4 py-3 rounded-xl focus:outline-none focus:ring-1 focus:ring-neutral-800 text-sm transition-all"
@@ -162,6 +164,7 @@ export default function ContactForm() {
               type="email"
               id="email"
               name="email"
+              maxLength={254}
               value={formData.email}
               onChange={handleChange}
               className="w-full bg-neutral-50 border border-neutral-200 px-4 py-3 rounded-xl focus:outline-none focus:ring-1 focus:ring-neutral-800 text-sm transition-all"
@@ -174,6 +177,7 @@ export default function ContactForm() {
             <textarea
               id="message"
               name="message"
+              maxLength={5000}
               rows={4}
               value={formData.message}
               onChange={handleChange}
