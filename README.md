@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Avni Arslan — Personal Website
 
-## Getting Started
+Personal portfolio site with a small admin panel for editing its content.
 
-First, run the development server:
+- **Public page:** hero section, interests, and a contact form protected by Cloudflare Turnstile.
+- **Admin panel** (`/admin/login`): edit the hero text, manage interests, read and delete contact messages.
+
+## Stack
+
+- [Next.js 16](https://nextjs.org) (App Router) and React 19
+- Tailwind CSS 4
+- Prisma 7 with SQLite (`better-sqlite3` adapter)
+- NextAuth (credentials provider, JWT sessions) and bcrypt
+- Cloudflare Turnstile
+
+## Getting started
+
+Requirements: Node.js 20 or newer.
 
 ```bash
+npm install
+cp .env.example .env      # then fill in the values (see below)
+npm run db:migrate        # create the SQLite database
+npm run db:seed           # create the admin user, default hero and interests
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The admin panel is at http://localhost:3000/admin/login.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | SQLite file, e.g. `file:./dev.db` |
+| `NEXTAUTH_SECRET` | production | Signs admin session tokens. Generate with `openssl rand -base64 32`. |
+| `NEXTAUTH_URL` | production | Public URL of the site, used by NextAuth |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | production | Turnstile site key (development falls back to Cloudflare's test key) |
+| `TURNSTILE_SECRET_KEY` | production | Turnstile secret (development falls back to Cloudflare's test secret) |
+| `NEXT_PUBLIC_SITE_URL` | recommended | Public URL for canonical/Open Graph links, `robots.txt` and `sitemap.xml` |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | for seeding | Admin account created by `npm run db:seed` (password: 12+ characters) |
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build. Prerenders the home page, so `DATABASE_URL` must point at a migrated database. |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check |
+| `npm run db:migrate` | Apply Prisma migrations |
+| `npm run db:seed` | Seed the admin user and default content (skips existing rows) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/            routes: public page, admin pages, API routes
+components/     UI components (admin/ holds the admin panel parts)
+lib/            auth, database client, shared helpers
+prisma/         schema, migrations, seed script
+proxy.ts        protects the admin pages (redirects to /admin/login)
+```
