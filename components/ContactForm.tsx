@@ -16,23 +16,22 @@ export default function ContactForm() {
 
   useEffect(() => {
     // Setup Turnstile callbacks on window
-    (window as any).onTurnstileSuccess = (t: string) => {
+    window.onTurnstileSuccess = (t: string) => {
       setToken(t);
     };
-    (window as any).onTurnstileExpired = () => {
+    window.onTurnstileExpired = () => {
       setToken(null);
     };
 
     // Programmatic Turnstile Rendering
-    let interval: any;
     const renderWidget = () => {
-      if ((window as any).turnstile) {
+      if (window.turnstile) {
         clearInterval(interval);
         try {
           // Check if element exists before rendering
           const container = document.getElementById("contact-turnstile-container");
           if (container && container.innerHTML === "") {
-            (window as any).turnstile.render("#contact-turnstile-container", {
+            window.turnstile.render("#contact-turnstile-container", {
               sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA",
               callback: "onTurnstileSuccess",
               "expired-callback": "onTurnstileExpired",
@@ -43,12 +42,12 @@ export default function ContactForm() {
         }
       }
     };
-    interval = setInterval(renderWidget, 100);
+    const interval = setInterval(renderWidget, 100);
 
     return () => {
       clearInterval(interval);
-      delete (window as any).onTurnstileSuccess;
-      delete (window as any).onTurnstileExpired;
+      delete window.onTurnstileSuccess;
+      delete window.onTurnstileExpired;
     };
   }, []);
 
@@ -86,16 +85,16 @@ export default function ContactForm() {
         setFormData({ name: "", surname: "", email: "", message: "" });
         setToken(null);
         // Reset turnstile widget
-        if ((window as any).turnstile) {
-          (window as any).turnstile.reset("#contact-turnstile-container");
+        if (window.turnstile) {
+          window.turnstile.reset("#contact-turnstile-container");
         }
       } else {
         const data = await res.json();
         setStatus("error");
         setErrorMsg(data.error || "Something went wrong.");
         // Reset turnstile on error so user can try again
-        if ((window as any).turnstile) {
-          (window as any).turnstile.reset("#contact-turnstile-container");
+        if (window.turnstile) {
+          window.turnstile.reset("#contact-turnstile-container");
         }
       }
     } catch {
@@ -111,7 +110,7 @@ export default function ContactForm() {
 
       <div>
         <h2 className="font-serif text-4xl md:text-5xl font-bold leading-tight tracking-tight text-[#171717]">
-          Let's Start a<br />Conversation
+          Let&apos;s Start a<br />Conversation
         </h2>
         <p className="mt-6 font-sans text-neutral-600 font-light leading-relaxed">
           Fill out the form or email me directly.

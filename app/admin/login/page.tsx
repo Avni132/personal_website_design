@@ -16,22 +16,21 @@ export default function AdminLogin() {
 
   useEffect(() => {
     // Setup Turnstile callbacks on window
-    (window as any).onTurnstileSuccess = (t: string) => {
+    window.onTurnstileSuccess = (t: string) => {
       setToken(t);
     };
-    (window as any).onTurnstileExpired = () => {
+    window.onTurnstileExpired = () => {
       setToken(null);
     };
 
     // Programmatic Turnstile Rendering
-    let interval: any;
     const renderWidget = () => {
-      if ((window as any).turnstile) {
+      if (window.turnstile) {
         clearInterval(interval);
         try {
           const container = document.getElementById("login-turnstile-container");
           if (container && container.innerHTML === "") {
-            (window as any).turnstile.render("#login-turnstile-container", {
+            window.turnstile.render("#login-turnstile-container", {
               sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA",
               callback: "onTurnstileSuccess",
               "expired-callback": "onTurnstileExpired",
@@ -42,12 +41,12 @@ export default function AdminLogin() {
         }
       }
     };
-    interval = setInterval(renderWidget, 100);
+    const interval = setInterval(renderWidget, 100);
 
     return () => {
       clearInterval(interval);
-      delete (window as any).onTurnstileSuccess;
-      delete (window as any).onTurnstileExpired;
+      delete window.onTurnstileSuccess;
+      delete window.onTurnstileExpired;
     };
   }, []);
 
@@ -72,8 +71,8 @@ export default function AdminLogin() {
       if (res?.error) {
         setError("Geçersiz e-posta, şifre veya doğrulama.");
         setToken(null);
-        if ((window as any).turnstile) {
-          (window as any).turnstile.reset("#login-turnstile-container");
+        if (window.turnstile) {
+          window.turnstile.reset("#login-turnstile-container");
         }
       } else {
         router.push("/admin/dashboard");
@@ -81,8 +80,8 @@ export default function AdminLogin() {
       }
     } catch {
       setError("Bir hata oluştu.");
-      if ((window as any).turnstile) {
-        (window as any).turnstile.reset("#login-turnstile-container");
+      if (window.turnstile) {
+        window.turnstile.reset("#login-turnstile-container");
       }
     } finally {
       setLoading(false);
