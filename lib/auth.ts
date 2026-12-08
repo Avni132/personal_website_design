@@ -2,6 +2,7 @@ import { AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { db } from "./db";
 import bcrypt from "bcryptjs";
+import { verifyTurnstile } from "./turnstile";
 
 export const authOptions: AuthOptions = {
   providers: [
@@ -17,21 +18,7 @@ export const authOptions: AuthOptions = {
           return null;
         }
 
-        // Verify Turnstile Token
-        const verifyRes = await fetch(
-          "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({
-              secret: process.env.TURNSTILE_SECRET_KEY || "1x00000000000000000000000000000000AB",
-              response: credentials.token,
-            }),
-          }
-        );
-
-        const verifyData = await verifyRes.json();
-        if (!verifyData.success) {
+        if (!(await verifyTurnstile(credentials.token))) {
           return null;
         }
 
