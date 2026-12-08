@@ -4,7 +4,7 @@ import Interests from "@/components/Interests";
 import ContactForm from "@/components/ContactForm";
 import Link from "next/link";
 
-export const revalidate = 0; // Disable caching to reflect admin changes instantly
+// Rendered statically; admin API routes call revalidatePath("/") after edits.
 
 export default async function Home() {
   // Fetch Hero content
