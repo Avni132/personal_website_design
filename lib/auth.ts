@@ -62,5 +62,7 @@ export const authOptions: AuthOptions = {
   session: {
     strategy: "jwt",
   },
-  secret: process.env.NEXTAUTH_SECRET || "some-super-secret-key-123",
+  // No fallback: next-auth refuses to run in production without a secret
+  // ([NO_SECRET]) and generates a throwaway one in development.
+  secret: process.env.NEXTAUTH_SECRET,
 };
