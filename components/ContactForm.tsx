@@ -63,13 +63,13 @@ export default function ContactForm() {
     e.preventDefault();
     if (!formData.name || !formData.surname || !formData.email || !formData.message) {
       setStatus("error");
-      setErrorMsg("Lütfen tüm alanları doldurun.");
+      setErrorMsg("Please fill in all fields.");
       return;
     }
 
     if (!token) {
       setStatus("error");
-      setErrorMsg("Lütfen güvenlik doğrulamasını tamamlayın.");
+      setErrorMsg("Please complete the security check.");
       return;
     }
 
@@ -92,7 +92,7 @@ export default function ContactForm() {
       } else {
         const data = await res.json();
         setStatus("error");
-        setErrorMsg(data.error || "Bir hata oluştu.");
+        setErrorMsg(data.error || "Something went wrong.");
         // Reset turnstile on error so user can try again
         if ((window as any).turnstile) {
           (window as any).turnstile.reset("#contact-turnstile-container");
@@ -100,7 +100,7 @@ export default function ContactForm() {
       }
     } catch {
       setStatus("error");
-      setErrorMsg("Sunucuya bağlanılamadı.");
+      setErrorMsg("Could not reach the server.");
     }
   };
 
@@ -114,8 +114,8 @@ export default function ContactForm() {
           Let's Start a<br />Conversation
         </h2>
         <p className="mt-6 font-sans text-neutral-600 font-light leading-relaxed">
-          Benimle iletişime geçmek için formu doldurabilir veya doğrudan e-posta gönderebilirsiniz. 
-          Mesajlarınıza en kısa sürede dönüş yapacağım.
+          Fill out the form or email me directly.
+          I will get back to you as soon as possible.
         </p>
         <div className="mt-8 space-y-4">
           <div>
@@ -131,7 +131,7 @@ export default function ContactForm() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label htmlFor="name" className="block text-xs font-semibold text-neutral-500 mb-2 uppercase">Ad</label>
+              <label htmlFor="name" className="block text-xs font-semibold text-neutral-500 mb-2 uppercase">First name</label>
               <input
                 type="text"
                 id="name"
@@ -144,7 +144,7 @@ export default function ContactForm() {
               />
             </div>
             <div>
-              <label htmlFor="surname" className="block text-xs font-semibold text-neutral-500 mb-2 uppercase">Soyad</label>
+              <label htmlFor="surname" className="block text-xs font-semibold text-neutral-500 mb-2 uppercase">Last name</label>
               <input
                 type="text"
                 id="surname"
@@ -159,7 +159,7 @@ export default function ContactForm() {
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-xs font-semibold text-neutral-500 mb-2 uppercase">E-posta</label>
+            <label htmlFor="email" className="block text-xs font-semibold text-neutral-500 mb-2 uppercase">Email</label>
             <input
               type="email"
               id="email"
@@ -173,7 +173,7 @@ export default function ContactForm() {
           </div>
 
           <div>
-            <label htmlFor="message" className="block text-xs font-semibold text-neutral-500 mb-2 uppercase">Mesaj</label>
+            <label htmlFor="message" className="block text-xs font-semibold text-neutral-500 mb-2 uppercase">Message</label>
             <textarea
               id="message"
               name="message"
@@ -193,7 +193,7 @@ export default function ContactForm() {
 
           {status === "success" && (
             <div className="p-4 bg-green-50 border border-green-200 text-green-700 text-sm rounded-xl">
-              Mesajınız başarıyla gönderildi! Teşekkürler.
+              Your message has been sent. Thank you!
             </div>
           )}
 

@@ -12,7 +12,7 @@ export default function Interests({ interests }: InterestsProps) {
   return (
     <section className="py-16 px-6 max-w-6xl mx-auto">
       <h2 className="font-serif text-3xl md:text-4xl font-bold mb-12 text-[#171717]">
-        İlgi Alanlarım
+        My Interests
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {interests.map((interest) => (

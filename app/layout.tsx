@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import { siteUrl } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -12,9 +13,28 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
 });
 
+const title = "Avni Arslan | Personal Portfolio";
+const description =
+  "Personal portfolio website of Avni Arslan, featuring interests in AI, Finance, and Web Development.";
+
 export const metadata: Metadata = {
-  title: "Avni Arslan | Personal Portfolio",
-  description: "Personal portfolio website of Avni Arslan, featuring interests in AI, Finance, and Web Development.",
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Avni Arslan",
+    locale: "en_US",
+    title,
+    description,
+  },
+  twitter: {
+    card: "summary",
+    title,
+    description,
+  },
 };
 
 export default function RootLayout({
