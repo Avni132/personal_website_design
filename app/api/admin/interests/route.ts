@@ -1,85 +1,79 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { handleRouteError, isAdmin, jsonError, parseId, readJson } from "@/lib/api";
 
-// Middleware verification helper
-async function verifySession() {
-  const session = await getServerSession(authOptions);
-  return !!session;
+function parseInterest(body: Record<string, unknown> | null) {
+  const title = typeof body?.title === "string" ? body.title.trim() : "";
+  const description = typeof body?.description === "string" ? body.description.trim() : "";
+  if (!title || !description) return null;
+  return { title, description, order: Number(body?.order) || 0 };
 }
 
 export async function POST(req: Request) {
-  if (!(await verifySession())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdmin())) {
+    return jsonError("Unauthorized", 401);
   }
 
   try {
-    const { title, description, order } = await req.json();
-    if (!title || !description) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    const data = parseInterest(await readJson(req));
+    if (!data) {
+      return jsonError("Missing required fields", 400);
     }
 
-    const newInterest = await db.interest.create({
-      data: {
-        title,
-        description,
-        order: Number(order) || 0,
-      },
-    });
+    const newInterest = await db.interest.create({ data });
 
+    revalidatePath("/");
     return NextResponse.json(newInterest, { status: 201 });
   } catch (error) {
-    console.error("Error creating interest:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return handleRouteError(error, "creating interest");
   }
 }
 
 export async function PUT(req: Request) {
-  if (!(await verifySession())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdmin())) {
+    return jsonError("Unauthorized", 401);
   }
 
   try {
-    const { id, title, description, order } = await req.json();
-    if (!id || !title || !description) {
-      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    const body = await readJson(req);
+    const id = parseId(body?.id);
+    const data = parseInterest(body);
+    if (!id || !data) {
+      return jsonError("Missing or invalid fields", 400);
     }
 
     const updatedInterest = await db.interest.update({
-      where: { id: Number(id) },
-      data: {
-        title,
-        description,
-        order: Number(order) || 0,
-      },
+      where: { id },
+      data,
     });
 
+    revalidatePath("/");
     return NextResponse.json(updatedInterest);
   } catch (error) {
-    console.error("Error updating interest:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return handleRouteError(error, "updating interest");
   }
 }
 
 export async function DELETE(req: Request) {
-  if (!(await verifySession())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdmin())) {
+    return jsonError("Unauthorized", 401);
   }
 
   try {
-    const { id } = await req.json();
+    const body = await readJson(req);
+    const id = parseId(body?.id);
     if (!id) {
-      return NextResponse.json({ error: "Missing ID" }, { status: 400 });
+      return jsonError("Missing or invalid ID", 400);
     }
 
     await db.interest.delete({
-      where: { id: Number(id) },
+      where: { id },
     });
 
+    revalidatePath("/");
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Error deleting interest:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return handleRouteError(error, "deleting interest");
   }
 }

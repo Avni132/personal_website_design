@@ -1,54 +1,48 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-
-async function verifySession() {
-  const session = await getServerSession(authOptions);
-  return !!session;
-}
+import { handleRouteError, isAdmin, jsonError, parseId, readJson } from "@/lib/api";
 
 export async function PUT(req: Request) {
-  if (!(await verifySession())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdmin())) {
+    return jsonError("Unauthorized", 401);
   }
 
   try {
-    const { id, isRead } = await req.json();
+    const body = await readJson(req);
+    const id = parseId(body?.id);
     if (!id) {
-      return NextResponse.json({ error: "Missing ID" }, { status: 400 });
+      return jsonError("Missing or invalid ID", 400);
     }
 
     const updatedMessage = await db.contactMessage.update({
-      where: { id: Number(id) },
-      data: { isRead: Boolean(isRead) },
+      where: { id },
+      data: { isRead: Boolean(body?.isRead) },
     });
 
     return NextResponse.json(updatedMessage);
   } catch (error) {
-    console.error("Error updating message status:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return handleRouteError(error, "updating message status");
   }
 }
 
 export async function DELETE(req: Request) {
-  if (!(await verifySession())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await isAdmin())) {
+    return jsonError("Unauthorized", 401);
   }
 
   try {
-    const { id } = await req.json();
+    const body = await readJson(req);
+    const id = parseId(body?.id);
     if (!id) {
-      return NextResponse.json({ error: "Missing ID" }, { status: 400 });
+      return jsonError("Missing or invalid ID", 400);
     }
 
     await db.contactMessage.delete({
-      where: { id: Number(id) },
+      where: { id },
     });
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Error deleting message:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return handleRouteError(error, "deleting message");
   }
 }
