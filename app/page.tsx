@@ -36,9 +36,6 @@ export default async function Home() {
         <nav className="flex items-center gap-6 text-xs uppercase tracking-widest font-semibold">
           <a href="#about" className="hover:opacity-75 transition-opacity">About</a>
           <a href="#contact" className="hover:opacity-75 transition-opacity">Contact</a>
-          <Link href="/admin/dashboard" className="hover:opacity-75 transition-opacity bg-neutral-800 text-white px-3 py-1.5 rounded-full text-[10px]">
-            Admin
-          </Link>
         </nav>
       </header>
 
