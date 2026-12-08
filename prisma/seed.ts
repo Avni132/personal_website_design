@@ -1,5 +1,6 @@
 import { db } from "../lib/db";
 import bcrypt from "bcryptjs";
+import { DEFAULT_HERO } from "../lib/defaults";
 
 async function main() {
   console.log("Seeding database...");
@@ -36,8 +37,7 @@ async function main() {
     await db.heroContent.create({
       data: {
         id: 1,
-        title: "Helping You Shine Online",
-        description: "I am Avni, a developer passionate about building clean interfaces and solving complex database and economics problems.",
+        ...DEFAULT_HERO,
       },
     });
     console.log("Hero content seeded.");

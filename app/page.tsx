@@ -3,6 +3,7 @@ import Hero from "@/components/Hero";
 import Interests from "@/components/Interests";
 import ContactForm from "@/components/ContactForm";
 import Link from "next/link";
+import { DEFAULT_HERO } from "@/lib/defaults";
 
 export const revalidate = 0; // Disable caching to reflect admin changes instantly
 
@@ -15,8 +16,7 @@ export default async function Home() {
   if (!hero) {
     hero = {
       id: 1,
-      title: "Helping You Shine Online",
-      description: "I am Avni, a developer passionate about building clean interfaces and solving complex database and economics problems.",
+      ...DEFAULT_HERO,
       updatedAt: new Date(),
     };
   }
